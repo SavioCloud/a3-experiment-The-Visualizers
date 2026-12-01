@@ -81,13 +81,21 @@
 
   const $ = (id) => document.getElementById(id);
   const COLUMNS = ["participant_id", "trial_index", "condition", "true_percent",
-                   "reported_percent", "response_time_ms", "values", "marked_indices"];
+                   "reported_percent", "error", "response_time_ms", "values", "marked_indices"];
 
   let participantId = "";
   let trials = [];
   let results = [];
   let current = 0;
   let shownAt = 0;
+
+  // Cleveland & McGill (1984) error: log2(|reported - true| + 1/8), using whole
+  // percentages. An exact answer would give log2(1/8) = -3, so it is set to 0.
+  function log2Error(truePercent, reported) {
+    const t = Math.round(truePercent);
+    const r = Math.round(reported);
+    return r === t ? 0 : Math.log2(Math.abs(r - t) + 1 / 8);
+  }
 
   function show(screen) {
     for (const s of document.querySelectorAll(".screen")) s.hidden = s.id !== screen;
@@ -153,6 +161,7 @@
       condition: trial.chartType,
       true_percent: trial.correctPercentage.toFixed(2),
       reported_percent: guess,
+      error: log2Error(trial.correctPercentage, guess).toFixed(4),
       response_time_ms: Math.round(performance.now() - shownAt),
       values: trial.values.map((v) => v.toFixed(2)).join(";"),
       marked_indices: trial.markedIndices.join(";"),
