@@ -82,13 +82,3 @@ if (typeof require !== "undefined" && require.main === module) {
     console.log("Total Trials:", trials.length);
     console.log("First Trial:", trials[0]);
 }
-
-
-// Testing the experiment
-const trials = generateExperiment();
-
-console.log("Total Trials:", trials.length);
-console.log("First Trial:", trials[0]);
-
-
-
